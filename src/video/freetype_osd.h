@@ -37,11 +37,13 @@ public:
     MixYuvStatus PrepareText(const std::string& text, TextRun* run);
     void DrawText(const TextRun& run,
                   const Rect& clip,
+                  uint8_t color_y,
                   MutableI420ImageView* output) const;
     void DrawTextAt(const TextRun& run,
                     const Rect& clip,
                     int64_t pen_x,
                     int64_t baseline_y,
+                    uint8_t color_y,
                     MutableI420ImageView* output) const;
     size_t glyph_count() const;
     int descender_pixels() const;

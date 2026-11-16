@@ -72,7 +72,7 @@ int main() {
     image.Fill(16, 128, 128);
     MutableI420ImageView output = image.MutableView();
     const Rect full_rect = {0, 0, 64, 32};
-    osd->DrawText(run, full_rect, &output);
+    osd->DrawText(run, full_rect, 235, &output);
     bool changed_y = false;
     for (uint32_t y = 0; y < 32; ++y) {
         for (uint32_t x = 0; x < 64; ++x) {
@@ -116,7 +116,7 @@ int main() {
     synthetic_run.advance_x = 11;
 
     image.Fill(16, 128, 128);
-    osd->DrawTextAt(synthetic_run, full_rect, 20, 15, &output);
+    osd->DrawTextAt(synthetic_run, full_rect, 20, 15, 235, &output);
     EXPECT_EQ(image.Y(21, 14), 16);
     EXPECT_EQ(image.Y(22, 14),
               static_cast<uint8_t>(
@@ -126,7 +126,7 @@ int main() {
     EXPECT_EQ(image.V(10, 7), 128);
 
     image.Fill(16, 128, 128);
-    osd->DrawText(synthetic_run, full_rect, &output);
+    osd->DrawText(synthetic_run, full_rect, 235, &output);
     const uint32_t first_y =
         32u - config.osd_bottom -
         static_cast<uint32_t>(osd->descender_pixels()) - 1u;
@@ -143,9 +143,55 @@ int main() {
     EXPECT_TRUE(image.PaddingEquals(0xCC));
     EXPECT_TRUE(image.GuardsIntact());
 
+    const uint8_t text_colors[] = {0, 16, 128, 235, 255};
+    for (size_t color_index = 0; color_index < 5; ++color_index) {
+        const uint8_t color_y = text_colors[color_index];
+        for (int positioned = 0; positioned < 2; ++positioned) {
+            image.Fill(235, 73, 181);
+            uint32_t glyph_x = config.osd_left + 1;
+            uint32_t glyph_y = first_y;
+            if (positioned) {
+                osd->DrawTextAt(synthetic_run, full_rect, 20, 15,
+                                color_y, &output);
+                glyph_x = 21;
+                glyph_y = 14;
+            } else {
+                osd->DrawText(synthetic_run, full_rect, color_y, &output);
+            }
+            for (uint32_t i = 0; i < 6; ++i) {
+                const uint32_t mixed =
+                    coverages[i] * color_y + (255u - coverages[i]) * 235u;
+                EXPECT_EQ(image.Y(glyph_x + i, glyph_y),
+                          static_cast<uint8_t>((mixed + 127u) / 255u));
+            }
+            EXPECT_EQ(image.Y(glyph_x + 8, glyph_y - 1), color_y);
+            EXPECT_EQ(image.Y(0, 0), 235);
+            for (uint32_t y = 0; y < 16; ++y) {
+                for (uint32_t x = 0; x < 32; ++x) {
+                    EXPECT_EQ(image.U(x, y), 73);
+                    EXPECT_EQ(image.V(x, y), 181);
+                }
+            }
+            EXPECT_TRUE(image.PaddingEquals(0xCC));
+            EXPECT_TRUE(image.GuardsIntact());
+        }
+    }
+
+    image.Fill(235, 73, 181);
+    const Rect narrow_clip = {22, 14, 3, 1};
+    osd->DrawTextAt(synthetic_run, narrow_clip, 20, 15, 16, &output);
+    for (uint32_t y = 0; y < 32; ++y) {
+        for (uint32_t x = 0; x < 64; ++x) {
+            if (y != 14 || x < 22 || x >= 25) {
+                EXPECT_EQ(image.Y(x, y), 235);
+            }
+        }
+    }
+    EXPECT_TRUE(image.Y(23, 14) < 235);
+
     image.Fill(16, 128, 128);
     const Rect clipped_rect = {10, 10, 10, 10};
-    osd->DrawText(run, clipped_rect, &output);
+    osd->DrawText(run, clipped_rect, 235, &output);
     for (uint32_t y = 0; y < 32; ++y) {
         for (uint32_t x = 0; x < 64; ++x) {
             const bool inside = x >= 10 && x < 20 && y >= 10 && y < 20;
@@ -156,7 +202,7 @@ int main() {
     }
 
     image.Fill(143, 128, 128);
-    osd->DrawText(run, full_rect, &output);
+    osd->DrawText(run, full_rect, 235, &output);
     bool text_over_highlight = false;
     for (uint32_t y = 0; y < 32; ++y) {
         for (uint32_t x = 0; x < 64; ++x) {

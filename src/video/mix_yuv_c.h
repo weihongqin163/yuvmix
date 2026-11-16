@@ -82,6 +82,12 @@ typedef struct yuvmix_source {
     yuvmix_i420_image camera_status_image;
     uint8_t alpha_camera_status;
     int is_camera_status;
+
+    /* Caller must explicitly set the display_name Y value (0..255).
+     * 235 is white and 16 is black in limited-range video.
+     * Text rendering modifies only Y; U/V remain unchanged. No default.
+     */
+    uint8_t display_name_color_y;
 } yuvmix_source;
 
 typedef struct yuvmix_i420_blend_source {

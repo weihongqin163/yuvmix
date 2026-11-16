@@ -110,6 +110,9 @@ int main() {
         {right_image.ConstView(), {8, 0, 8, 8}, "",
          FillMode::kCover, false},
     };
+    for (size_t i = 0; i < 2; ++i) {
+        sources[i].display_name_color_y = 235;
+    }
 
     EXPECT_EQ(MixYuv(context.get(), sources, 2, &output), MixYuvStatus::kOk);
     EXPECT_EQ(canvas.Y(2, 2), 40);
@@ -137,6 +140,7 @@ int main() {
     full_8x8.Fill(90, 140, 190);
 
     MixSource margin_wide = {};
+    margin_wide.display_name_color_y = 235;
     margin_wide.image = margin_wide_image.ConstView();
     margin_wide.destination = {0, 0, 8, 8};
     margin_wide.fill_mode = FillMode::kContain;
@@ -162,6 +166,7 @@ int main() {
     }
 
     MixSource margin_tall = {};
+    margin_tall.display_name_color_y = 235;
     margin_tall.image = margin_tall_image.ConstView();
     margin_tall.destination = {0, 0, 8, 8};
     margin_tall.fill_mode = FillMode::kContain;
@@ -242,6 +247,7 @@ int main() {
 
     MixSource contain = {wide_image.ConstView(), {0, 8, 4, 4}, "",
                          FillMode::kContain, false};
+    contain.display_name_color_y = 235;
     EXPECT_EQ(MixYuv(context.get(), &contain, 1, &output), MixYuvStatus::kOk);
     const uint8_t expected_downscale[] = {25, 45, 65, 85};
     for (uint32_t y = 0; y < 2; ++y) {
@@ -258,6 +264,7 @@ int main() {
 
     MixSource cover = {wide_image.ConstView(), {4, 8, 4, 4}, "",
                        FillMode::kCover, false};
+    cover.display_name_color_y = 235;
     EXPECT_EQ(MixYuv(context.get(), &cover, 1, &output), MixYuvStatus::kOk);
     const uint8_t expected_crop[] = {40, 50, 60, 70};
     for (uint32_t y = 0; y < 4; ++y) {
@@ -292,6 +299,7 @@ int main() {
     MixOutput gradient_output = MakeOutput(&gradient_output_image);
     MixSource gradient = {gradient_source.ConstView(), {0, 0, 4, 4}, "",
                           FillMode::kContain, false};
+    gradient.display_name_color_y = 235;
     EXPECT_EQ(MixYuv(context.get(), &gradient, 1, &gradient_output),
               MixYuvStatus::kOk);
     EXPECT_EQ(HashPlane(gradient_output_image, 4, 4, 'Y'),
@@ -325,6 +333,7 @@ int main() {
     std::unique_ptr<MixYuvContext> layer_context = CreateContext(18, 29, 2);
     MixSource decorated = {layer_source.ConstView(), {0, 0, 32, 32}, "M",
                            FillMode::kContain, true};
+    decorated.display_name_color_y = 235;
     EXPECT_EQ(MixYuv(layer_context.get(), &decorated, 1, &layer_output),
               MixYuvStatus::kOk);
     EXPECT_EQ(layer_canvas.Y(0, 0), 143);

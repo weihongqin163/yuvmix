@@ -91,6 +91,9 @@ int main() {
         {green.ConstView(), {640, 360, 640, 360}, "agora-yuv-4",
          FillMode::kContain, false},
     };
+    for (size_t i = 0; i < 4; ++i) {
+        sources[i].display_name_color_y = 235;
+    }
 
     OwnedI420 output_image(1280, 720, 8);
     MixOutput output = {};

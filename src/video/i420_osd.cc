@@ -168,6 +168,7 @@ MixYuvStatus OsdRenderer::Prepare(const MixSource &source, OsdPlan *plan) {
   }
 
   plan->clip = source.destination;
+  plan->display_name_color_y = source.display_name_color_y;
   plan->icon_count = 0;
   const int64_t raw_baseline = static_cast<int64_t>(source.destination.y) +
                                source.destination.h - impl_->osd_bottom -
@@ -234,7 +235,7 @@ void OsdRenderer::Draw(const OsdPlan &plan,
                      icon.destination.y / 2);
   }
   impl_->font->DrawTextAt(plan.text, plan.clip, plan.text_pen_x,
-                          plan.baseline_y, output);
+                          plan.baseline_y, plan.display_name_color_y, output);
 }
 
 size_t OsdRenderer::glyph_count() const { return impl_->font->glyph_count(); }

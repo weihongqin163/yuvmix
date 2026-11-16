@@ -107,6 +107,7 @@ int main() {
     source_image.Fill(60, 100, 150);
     MixSource source = {source_image.ConstView(), {0, 0, 8, 8}, "Mix",
                         FillMode::kContain, true};
+    source.display_name_color_y = 235;
     OwnedI420 network(4, 4, 2);
     OwnedI420 mic(4, 4, 2);
     OwnedI420 camera(4, 4, 2);
@@ -408,6 +409,9 @@ int main() {
         {second_image.ConstView(), {8, 0, 8, 8}, "",
          FillMode::kContain, true},
     };
+    for (size_t i = 0; i < 2; ++i) {
+        highlighted[i].display_name_color_y = 235;
+    }
     EXPECT_EQ(MixYuv(context.get(), highlighted, 2, &output16),
               MixYuvStatus::kOk);
     EXPECT_EQ(output16_image.Y(0, 0), 143);
