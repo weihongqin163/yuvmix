@@ -25,6 +25,7 @@ struct OsdPlan {
   Rect clip;
   int64_t text_pen_x;
   int64_t baseline_y;
+  uint8_t display_name_color_y;
 };
 
 class OsdRenderer {

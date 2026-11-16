@@ -145,6 +145,9 @@ int main(int argc, char** argv) {
         {yellow.ConstView(), rects[2], "agora-yuv-3", FillMode::kContain, false},
         {green.ConstView(), rects[3], "agora-yuv-4", FillMode::kContain, false},
     };
+    for (size_t i = 0; i < 4; ++i) {
+        sources[i].display_name_color_y = 235;
+    }
 
     OwnedI420 output_image(kOutputWidth, kOutputHeight, 8);
     MixOutput output = {};

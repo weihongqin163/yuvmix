@@ -69,6 +69,10 @@ _Static_assert(_Generic(((yuvmix_source*)0)->fill_mode,
                         int: 1,
                         default: 0),
                "yuvmix_source.fill_mode must have int type");
+_Static_assert(_Generic(((yuvmix_source*)0)->display_name_color_y,
+                        uint8_t: 1,
+                        default: 0),
+               "display_name_color_y must have uint8_t type");
 _Static_assert(_Generic(((yuvmix_config*)0)->osd_gap,
                         uint32_t: 1,
                         default: 0),
@@ -243,6 +247,57 @@ static int owned_i420_write(const owned_i420* image, const char* path) {
     return 1;
 }
 
+static void test_display_name_color(yuvmix_context* context) {
+    owned_i420 input = {0};
+    owned_i420 canvas = {0};
+    yuvmix_source sources[2] = {{0}};
+    yuvmix_output output = {0};
+    const uint8_t colors[] = {16, 128, 235, 0, 255};
+    size_t i;
+    if (!owned_i420_create(64, 64, &input) ||
+        !owned_i420_create(128, 64, &canvas)) {
+        EXPECT_TRUE(0);
+        goto cleanup;
+    }
+    owned_i420_fill(&input, 235, 73, 181);
+    for (i = 0; i < 2; ++i) {
+        sources[i].image = owned_i420_const_view(&input);
+        sources[i].destination = (yuvmix_rect){(uint32_t)i * 64, 0, 64, 64};
+        sources[i].display_name = "M";
+        sources[i].display_name_color_y = 235;
+        sources[i].fill_mode = YUVMIX_FILL_MODE_CONTAIN;
+    }
+    output.image = owned_i420_mutable_view(&canvas);
+    output.background_color = (yuvmix_i420_color){16, 128, 128};
+    for (i = 0; i < sizeof(colors) / sizeof(colors[0]); ++i) {
+        uint32_t x, y;
+        int saw_target = 0;
+        sources[0].display_name_color_y = colors[i];
+        EXPECT_STATUS(YUVMIX_STATUS_OK,
+                      yuvmix_mix(context, sources, 2, &output));
+        for (y = 0; y < 64; ++y) {
+            for (x = 0; x < 64; ++x) {
+                const uint8_t actual = canvas.y[(size_t)y * 128 + x];
+                if (colors[i] <= 235) {
+                    EXPECT_TRUE(actual >= colors[i] && actual <= 235);
+                } else {
+                    EXPECT_TRUE(actual >= 235 && actual <= colors[i]);
+                }
+                saw_target = saw_target || actual == colors[i];
+                EXPECT_TRUE(canvas.y[(size_t)y * 128 + x + 64] == 235);
+            }
+        }
+        EXPECT_TRUE(saw_target);
+        for (x = 0; x < canvas.u_size; ++x) {
+            EXPECT_TRUE(canvas.u[x] == 73);
+            EXPECT_TRUE(canvas.v[x] == 181);
+        }
+    }
+cleanup:
+    owned_i420_destroy(&input);
+    owned_i420_destroy(&canvas);
+}
+
 int main(int argc, char* argv[]) {
     yuvmix_config config = {
         .font_path = YUVMIX_TEST_FONT,
@@ -295,6 +350,7 @@ int main(int argc, char* argv[]) {
     if (context == NULL) {
         goto cleanup;
     }
+    test_display_name_color(context);
 
     for (i = 0; i < 4; ++i) {
         const uint32_t source_height = i == 0 ? 320 : 360;
@@ -351,6 +407,7 @@ int main(int argc, char* argv[]) {
     }
     for (i = 0; i < 4; ++i) {
         sources[i].image = owned_i420_const_view(&source_images[i]);
+        sources[i].display_name_color_y = 235;
         sources[i].destination.x = (uint32_t)(i % 2) * 640;
         sources[i].destination.y = (uint32_t)(i / 2) * 360;
         sources[i].destination.w = 640;

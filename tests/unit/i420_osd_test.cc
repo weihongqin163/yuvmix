@@ -41,6 +41,7 @@ int main() {
   camera.Fill(70, 150, 90);
 
   MixSource source = {};
+  source.display_name_color_y = 235;
   source.destination = {0, 0, 32, 24};
   source.network_quality_image = network.ConstView();
   source.alpha_network_quality = 255;
@@ -64,6 +65,7 @@ int main() {
   OwnedI420 valid_icon(4, 4, 2);
   valid_icon.Fill(200, 40, 220);
   MixSource validation = {};
+  validation.display_name_color_y = 235;
   validation.destination = {0, 0, 32, 24};
   validation.network_quality_image = I420ImageView();
   validation.is_network_quality = false;
@@ -106,6 +108,7 @@ int main() {
   OwnedI420 tall_icon(4, 32, 2);
   tall_icon.Fill(200, 40, 220);
   MixSource clipped = {};
+  clipped.display_name_color_y = 235;
   clipped.destination = {0, 0, 32, 24};
   clipped.network_quality_image = tall_icon.ConstView();
   clipped.alpha_network_quality = 255;
@@ -163,6 +166,7 @@ int main() {
   OwnedI420 alpha_output_image(40, 32, 3);
   MutableI420ImageView alpha_output = alpha_output_image.MutableView();
   MixSource alpha_source = {};
+  alpha_source.display_name_color_y = 235;
   alpha_source.destination = {4, 4, 32, 24};
   alpha_source.network_quality_image = valid_icon.ConstView();
   alpha_source.is_network_quality = true;
@@ -192,6 +196,42 @@ int main() {
     EXPECT_TRUE(alpha_output_image.PaddingEquals(0xCC));
     EXPECT_TRUE(alpha_output_image.GuardsIntact());
   }
+
+  // Preparing another source must not overwrite the first source's text color.
+  OwnedI420 text_image(128, 64, 3);
+  text_image.Fill(128, 73, 181);
+  MutableI420ImageView text_output = text_image.MutableView();
+  MixSource black_text = {};
+  black_text.destination = {0, 0, 64, 64};
+  black_text.display_name = "M";
+  black_text.display_name_color_y = 16;
+  MixSource white_text = black_text;
+  white_text.destination.x = 64;
+  white_text.display_name_color_y = 235;
+  OsdPlan black_plan = {};
+  OsdPlan white_plan = {};
+  EXPECT_EQ(renderer->Prepare(black_text, &black_plan), MixYuvStatus::kOk);
+  EXPECT_EQ(renderer->Prepare(white_text, &white_plan), MixYuvStatus::kOk);
+  renderer->Draw(black_plan, &text_output);
+  renderer->Draw(white_plan, &text_output);
+  bool saw_black = false;
+  bool saw_white = false;
+  for (uint32_t y = 0; y < 64; ++y) {
+    for (uint32_t x = 0; x < 64; ++x) {
+      EXPECT_TRUE(text_image.Y(x, y) >= 16);
+      EXPECT_TRUE(text_image.Y(x, y) <= 128);
+      EXPECT_TRUE(text_image.Y(x + 64, y) >= 128);
+      EXPECT_TRUE(text_image.Y(x + 64, y) <= 235);
+      saw_black = saw_black || text_image.Y(x, y) == 16;
+      saw_white = saw_white || text_image.Y(x + 64, y) == 235;
+      EXPECT_EQ(text_image.U(x, y / 2), 73);
+      EXPECT_EQ(text_image.V(x, y / 2), 181);
+    }
+  }
+  EXPECT_TRUE(saw_black);
+  EXPECT_TRUE(saw_white);
+  EXPECT_TRUE(text_image.PaddingEquals(0xCC));
+  EXPECT_TRUE(text_image.GuardsIntact());
 
   return yuvmix_test::Finish();
 }

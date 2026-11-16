@@ -150,6 +150,7 @@ extern "C" yuvmix_status yuvmix_mix(yuvmix_context* context,
             cpp_source.display_name =
                 sources[i].display_name == nullptr ? ""
                                                    : sources[i].display_name;
+            cpp_source.display_name_color_y = sources[i].display_name_color_y;
             if (!ToCppFillMode(sources[i].fill_mode,
                                &cpp_source.fill_mode)) {
                 return YUVMIX_STATUS_INVALID_ARGUMENT;

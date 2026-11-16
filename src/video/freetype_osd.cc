@@ -276,18 +276,20 @@ MixYuvStatus FreeTypeOsd::PrepareText(const std::string& text, TextRun* run) {
 
 void FreeTypeOsd::DrawText(const TextRun& run,
                            const Rect& clip,
+                           uint8_t color_y,
                            MutableI420ImageView* output) const {
     const int64_t pen_x = static_cast<int64_t>(clip.x) + impl_->osd_left;
     const int64_t baseline_y =
         static_cast<int64_t>(clip.y) + clip.h - impl_->osd_bottom -
         impl_->descender_pixels;
-    DrawTextAt(run, clip, pen_x, baseline_y, output);
+    DrawTextAt(run, clip, pen_x, baseline_y, color_y, output);
 }
 
 void FreeTypeOsd::DrawTextAt(const TextRun& run,
                              const Rect& clip,
                              int64_t pen_x,
                              int64_t baseline_y,
+                             uint8_t color_y,
                              MutableI420ImageView* output) const {
     if (output == NULL || output->y.data == NULL) {
         return;
@@ -324,7 +326,7 @@ void FreeTypeOsd::DrawTextAt(const TextRun& run,
                     static_cast<size_t>(destination_y) * output->y.stride +
                     destination_x;
                 const uint32_t mixed =
-                    coverage * 235u + (255u - coverage) * *pixel;
+                    coverage * color_y + (255u - coverage) * *pixel;
                 *pixel = static_cast<uint8_t>((mixed + 127u) / 255u);
             }
         }
