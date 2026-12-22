@@ -1,0 +1,15 @@
+if(PLATFORM_NAME STREQUAL "Linux")
+    execute_process(COMMAND "${READELF_TOOL}" -d "${LIBRARY_PATH}"
+        RESULT_VARIABLE result OUTPUT_VARIABLE dependencies ERROR_VARIABLE diagnostic)
+elseif(PLATFORM_NAME STREQUAL "Darwin")
+    execute_process(COMMAND otool -L "${LIBRARY_PATH}"
+        RESULT_VARIABLE result OUTPUT_VARIABLE dependencies ERROR_VARIABLE diagnostic)
+else()
+    message(FATAL_ERROR "Unsupported platform: ${PLATFORM_NAME}")
+endif()
+if(NOT result EQUAL 0)
+    message(FATAL_ERROR "Cannot inspect shared library: ${diagnostic}")
+endif()
+if(dependencies MATCHES "lib(yuv|freetype|png|z|bz2|harfbuzz|brotli[^ /]*)[.](so|dylib)")
+    message(FATAL_ERROR "Unexpected shared third-party dependency: ${dependencies}")
+endif()

@@ -45,6 +45,8 @@ expect_platform("Darwin" "aarch64" "" "macos-arm64")
 expect_platform("Darwin" "x86_64" "arm64" "macos-arm64")
 expect_platform("Linux" "x86_64" "" "linux-x86_64")
 expect_platform("Linux" "amd64" "" "linux-x86_64")
+expect_platform("Linux" "aarch64" "" "linux-arm64")
+expect_platform("Linux" "arm64" "" "linux-arm64")
 
 expect_platform_rejected(
     "Darwin" "x86_64" "" "Unsupported macOS architecture: x86_64")

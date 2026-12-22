@@ -8,6 +8,7 @@ option(YUVMIX_ENABLE_ASAN "Enable AddressSanitizer" OFF)
 option(YUVMIX_ENABLE_UBSAN "Enable UndefinedBehaviorSanitizer" OFF)
 option(YUVMIX_LINK_DEPS_STATIC
        "Use platform-specific prebuilt static dependencies" ON)
+option(YUVMIX_STATIC_CXX_RUNTIME "Link GCC C++ and compiler runtimes statically" OFF)
 set(YUVMIX_DEPS_ROOT "" CACHE PATH "Platform dependency package root")
 set(YUVMIX_FREETYPE_STATIC_LINK_LIBRARIES "" CACHE STRING
     "Additional libraries required by the prebuilt static FreeType")
@@ -51,6 +52,13 @@ target_link_libraries(yuvmix_video
     PRIVATE LibYuv::LibYuv)
 target_link_options(yuvmix_video PRIVATE
     "$<$<PLATFORM_ID:Linux>:LINKER:-z,defs>")
+if(YUVMIX_STATIC_CXX_RUNTIME)
+    if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" OR NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        message(FATAL_ERROR "YUVMIX_STATIC_CXX_RUNTIME requires GCC on Linux")
+    endif()
+    target_link_options(yuvmix_video PRIVATE -static-libstdc++ -static-libgcc
+        "LINKER:--exclude-libs,ALL" "LINKER:-z,max-page-size=65536")
+endif()
 
 include(CTest)
 if(BUILD_TESTING)

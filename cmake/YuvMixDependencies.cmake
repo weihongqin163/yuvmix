@@ -20,6 +20,8 @@ function(yuvmix_platform_dependency_name output_variable)
         string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" processor)
         if(processor STREQUAL "x86_64" OR processor STREQUAL "amd64")
             set(platform_name "linux-x86_64")
+        elseif(processor STREQUAL "aarch64" OR processor STREQUAL "arm64")
+            set(platform_name "linux-arm64")
         else()
             message(FATAL_ERROR
                 "Unsupported Linux architecture: ${CMAKE_SYSTEM_PROCESSOR}")

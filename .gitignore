@@ -1,2 +1,3 @@
 *.yuv
 .worktrees/
+/build-linux-arm64/

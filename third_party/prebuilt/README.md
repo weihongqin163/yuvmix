@@ -6,11 +6,18 @@ Release builds consume one architecture-specific package selected by CMake:
 third_party/prebuilt/
   macos-arm64/
   linux-x86_64/
+  linux-arm64/
 ```
 
 Release builds produce `libyuvmix_video.dylib` on macOS arm64 and
 `libyuvmix_video.so` on Linux x86_64. The libyuv and FreeType dependencies
 remain static archives linked into the final shared library.
+
+Linux ARM64 cross builds for Kylin V10 SP1 are described in
+[`docs/build-linux-arm64.md`](../../docs/build-linux-arm64.md). Run
+`bash scripts/build-linux-arm64.sh` to build the static dependencies and the
+standalone shared library. This workflow keeps dependency archives in the
+build directory rather than checking generated binaries into the repository.
 
 Each platform directory must contain:
 
